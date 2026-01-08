@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isra' Mi'raj 1447H - Masjid Al-Ikhlas</title>
+    <link rel="icon" type="image/icon" href="./Icon.jpeg">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Great+Vibes&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        :root {
+            --primary: #0B6623;
+            --secondary: #4CBB17;
+            --gold: #d4af37;
+            --white: #fff;
+            --dark: #1a1a1a;
+            --gray: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        nav {
+            /* default: overlay the page (transparent) so hero is visible behind the nav */
+            background: transparent;
+            color: white;
+            padding: 0.8rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute; /* overlay hero */
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 10000; /* ensure nav sits above parallax layers */
+            transition: background 280ms ease, backdrop-filter 280ms ease, padding 280ms ease, border-bottom 280ms ease, position 280ms;
+            border-radius: 0;
+        }
+
+        /* force fully transparent when NOT scrolled (avoid accidental white bg) */
+        nav:not(.nav-scrolled) {
+            background: transparent !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+        }
+
+        /* applied when user scrolls down */
+        nav.nav-scrolled {
+            position: fixed; /* fix to viewport top so it doesn't create a block inside hero */
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            padding: 0.6rem 2.5% !important; /* make scrolled nav thinner */
+            background: rgba(0,0,0,0.22); /* use subtle dark tint so text stays readable on hero */
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            z-index: 10000;
+            border-radius: 0;
+        }
+
+        nav .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: var(--gold);
+        }
+
+        .logo-img {
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: var(--gold);
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+            transition: 0.3s;
+        }
+
+        .hero {
+            /* changed: use layered parallax instead of single background image */
+            position: relative;
+            min-height: 90vh;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 20px;
+            overflow: hidden;
+            perspective: 1000px;
+            background: var(--dark); /* fallback */
+        }
+
+        /* Parallax layers container */
+        .hero-parallax {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url('./Section-hero.jpeg');
+            background-size: cover;
+            background-position: center;
+            transform-origin: center;
+            will-change: transform;
+            transition: transform 0.12s linear;
+        }
+
+        /* three layers for depth: background (blurred, farther), mid, and foreground (sharp)
+           scale values tuned to avoid ugly gaps when layers move */
+        .parallax-layer.layer-bg {
+            transform: translateZ(-240px) scale(1.45);
+            filter: blur(6px) brightness(0.55);
+            opacity: 0.95;
+        }
+
+        .parallax-layer.layer-mid {
+            transform: translateZ(-120px) scale(1.22);
+            filter: blur(2px) brightness(0.78);
+            opacity: 0.98;
+        }
+
+        .parallax-layer.layer-fore {
+            transform: translateZ(0px) scale(1);
+            filter: none;
+            opacity: 1;
+        }
+
+        /* subtle dark-to-transparent overlay to keep text readable */
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(11,102,35,0.65) 0%, rgba(11,102,35,0.45) 35%, rgba(0,0,0,0.15) 100%);
+            pointer-events: none;
+            mix-blend-mode: normal;
+        }
+
+        .hero-content {
+            position: relative; /* above the parallax layers */
+            z-index: 5;
+            max-width: 900px;
+            animation: fadeUp 1s;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .hero .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .hero .event-info {
+            font-size: 1rem;
+            margin-bottom: 40px;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .countdown-section {
+            margin: 30px 0;
+        }
+
+        .countdown-title {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--gold);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .countdown {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--gold);
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 100px;
+        }
+
+        .countdown-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .btn {
+            background: var(--gold);
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #b8962d;
+            transform: translateY(-2px);
+        }
+
+        section {
+            padding: 80px 8%;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title .decorative {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .section-title p {
+            color: #666;
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: 0.3s;
+        }
+
+        .feature-icon {
+            font-size: 2.2rem;
+            color: var(--secondary);
+        }
+
+        .feature-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+            margin: 20px 0 15px;
+        }
+
+        .feature-card p {
+            color: #555;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1210px) {
+            .center-card {
+                grid-column: 1 / -1;
+                justify-self: center;
+                max-width: 340px;
+                width: 100%;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 15px 35px;
+            cursor: pointer;
+            background: white;
+            border: 2px solid #e9ecef;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: var(--primary);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 18px;
+            border-bottom: 1px solid #e9ecef;
+            color: #444;
+        }
+
+        table tr:hover {
+            background: var(--gray);
+        }
+
+        table td:first-child {
+            font-weight: 600;
+            color: var(--primary);
+            width: 200px;
+        }
+
+        .contact-container {
+            background: var(--primary);
+            color: white;
+            padding: 50px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .contact-info h3 {
+            margin-bottom: 20px;
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+
+        .contact-info p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .contact-info a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-info a:hover {
+            border-bottom: 1px solid var(--gold);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: var(--dark);
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                position: fixed;
+                top: 60px;
+                right: -100%;
+                width: 70%;
+                height: calc(100vh - 60px);
+                background: var(--primary);
+                flex-direction: column;
+                padding: 30px;
+                gap: 20px;
+                transition: 0.3s;
+            }
+
+            nav ul.active {
+                right: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .menu-toggle.active span:nth-child(1) {
+                transform: rotate(45deg) translate(8px, 8px);
+            }
+
+            .menu-toggle.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .menu-toggle.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -7px);
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .countdown {
+                gap: 10px;
+            }
+
+            .countdown-item {
+                min-width: 80px;
+                padding: 15px 10px;
+            }
+
+            .countdown-number {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 60px 5%;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+                padding: 30px;
+            }
+
+            table td:first-child {
+                width: auto;
+            }
+        }
+
+        /* mobile adjustments: reduce parallax movement and blur */
+        @media (max-width: 768px) {
+            .parallax-layer.layer-bg { transform: translateZ(-200px) scale(1.35); filter: blur(4px) brightness(0.6); }
+            .parallax-layer.layer-mid { transform: translateZ(-80px) scale(1.12); filter: blur(1.5px) brightness(0.82); }
+            .parallax-layer.layer-fore { transform: translateZ(0px) scale(1); }
+        }
+
+        /* Rundown section uses Section-hero2.jpeg as a normal background (not fixed) */
+        .parallax-fixed, #rundown {
+            position: relative;
+            background-image: url('./Section-hero2.jpeg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: scroll; /* ensure not fixed */
+            color: white;
+        }
+
+        /* inner wrapper keeps content readable above the background */
+        .parallax-fixed .section-inner {
+            background: rgba(248,249,250,0.95); /* near-white for readability */
+            padding: 40px 8%;
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+            position: relative;
+            z-index: 2;
+            color: var(--dark);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- nav moved inside hero to ensure transparent overlay over the hero background -->
+
+    <section id="beranda" class="hero">
+        <nav id="navbar">
+            <div class="logo">
+                <img src="./Icon.jpeg" alt="Logo Al-Ikhlas" class="logo-img">
+                <span>Al-Ikhlas</span>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul id="navMenu">
+                <li><a href="#beranda" onclick="closeMenu()">Beranda</a></li>
+                <li><a href="#kegiatan" onclick="closeMenu()">Kegiatan</a></li>
+                <li><a href="#rundown" onclick="closeMenu()">Rundown</a></li>
+                <li><a href="#pendaftaran" onclick="closeMenu()">Pendaftaran</a></li>
+            </ul>
+        </nav>
+        <!-- Parallax layers (use Section-hero.jpeg) -->
+        <div class="hero-parallax" aria-hidden="true">
+            <div class="parallax-layer layer-bg"></div>
+            <div class="parallax-layer layer-mid"></div>
+            <div class="parallax-layer layer-fore"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Isra' Mi'raj 1447 H</h1>
+            <p class="tagline">"Menguatkan Ukhuwah, Meningkatkan Ibadah, dan Memberdayakan Umat"</p>
+            <div class="event-info">Sabtu & Ahad, 14-15 Februari 2026 | Masjid Al-Ikhlas Griya Yasa</div>
+
+            <div class="countdown-section">
+                <div class="countdown-title">Hitung Mundur Acara</div>
+                <div class="countdown">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">Hari</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Jam</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Menit</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Detik</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <a href="https://wa.me/6281213455742?text=Halo%20Panitia%2C%20saya%20menghubungi%20untuk%20informasi%20(081213455742)"
+                    target="_blank" class="btn">Daftar Lomba</a>
+                <a href="https://wa.me/6285287473643?text=Halo%20Panitia%20Isra%20Mi%27raj%2C%20saya%20ingin%20mendaftar%20sebagai%20UMKM"
+                    target="_blank" class="btn">Daftar UMKM</a>
+                <a href="https://wa.me/6283807294804?text=Halo%20Panitia%2C%20saya%20ingin%20bergabung%20dengan%20Kreasi%20Seni%20(083807294804)"
+                    target="_blank" class="btn">Daftar Kreasi Seni</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="kegiatan">
+        <div class="section-title">
+            <span class="decorative">Rangkaian Kegiatan</span>
+            <h2>Program Acara</h2>
+            <p>Kolaborasi UMKM - Seni - Masjid - Dakwah</p>
+        </div>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i>
+                </div>
+                <h3>Tabligh Akbar</h3>
+                <p>Bersama Al Habib Helmi Bin Ali Assegaf dan Ustadz Ahmad Fauzi</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-children" aria-hidden="true"></i>
+                </div>
+                <h3>Lomba Anak-anak</h3>
+                <p>Mewarnai, Hafalan Surat Pendek, dan Lomba Adzan</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-shop" aria-hidden="true"></i>
+                </div>
+                <h3>Bazar UMKM</h3>
+                <p>Pemberdayaan ekonomi warga melalui kolaborasi produk lokal</p>
+            </div>
+            <div class="feature-card center-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-masks-theater" aria-hidden="true"></i>
+                </div>
+                <h3>Pentas Seni</h3>
+                <p>Penampilan Hadroh, Nasyid, dan Kaligrafi Live</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="rundown" class="parallax-fixed">
+        <!-- inner wrapper keeps content readable while the bg stays fixed -->
+        <div class="section-inner">
+            <div class="section-title">
+                <span class="decorative">Jadwal Lengkap</span>
+                <h2>Rundown Acara</h2>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openDay(event, 'day1')">Hari 1 - Sabtu, 14 Feb</button>
+                <button class="tab-btn" onclick="openDay(event, 'day2')">Hari 2 - Minggu, 15 Feb</button>
+            </div>
+
+            <div id="day1" class="tab-content active">
+                <table>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Kegiatan</th>
+                    </tr>
+                    <tr>
+                        <td>07.00 - 09.00</td>
+                        <td>Persiapan acara &amp; pembukaan bazar UMKM</td>
+                    </tr>
+                    <tr>
+                        <td>09.00 - 09.30</td>
+                        <td>Opening Ceremony (MC, Tilawah, Sambutan Panitia &amp; DKM, Doa)</td>
+                    </tr>
+                    <tr>
+                        <td>09.30 - 12.00</td>
+                        <td>Program Kolaborasi UMKM (Promo produk, demo, bazar) &amp; Kolaborasi Pegiat Seni (Nasyid, Hadroh, Kaligrafi Live, Akustik)</td>
+                    </tr>
+                    <tr>
+                        <td>12.00 - 13.00</td>
+                        <td>ISHOMA</td>
+                    </tr>
+                    <tr>
+                        <td>13.00 - 15.00</td>
+                        <td>Lomba Anak-anak (Mewarnai, Hafalan Surat Pendek)</td>
+                    </tr>
+                    <tr>
+                        <td>16.30 - 18.00</td>
+                        <td>Istirahat / Persiapan sesi malam</td>
+                    </tr>
+                    <tr>
+                        <td>19.30 - 22.00</td>
+                        <td><strong>TABLIGH AKBAR</strong> bersama Al Habib Helmi Bin Ali Assegaf &amp; Ust Ahmad Fauzi (Tilawah, Sambutan, Pembacaan Maulid, Ceramah, Doa)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="day2" class="tab-content">
+                <table>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Kegiatan</th>
+                    </tr>
+                    <tr>
+                        <td>07.00 - 07.30</td>
+                        <td>Pembukaan bazar UMKM &amp; aktivitas jual beli</td>
+                    </tr>
+                    <tr>
+                        <td>07.30 - 11.30</td>
+                        <td>Lomba Anak-anak (Adzan, Mewarnai, Hafalan Surat Pendek)</td>
+                    </tr>
+                    <tr>
+                        <td>11.30 - 13.00</td>
+                        <td>ISHOMA</td>
+                    </tr>
+                    <tr>
+                        <td>13.00 - 14.00</td>
+                        <td>Sesi UMKM Talk &amp; sosialisasi produk UMKM</td>
+                    </tr>
+                    <tr>
+                        <td>15.00 - 17.00</td>
+                        <td>Pentas Seni Islami: Hadroh gabungan, nasyid, pameran seni</td>
+                    </tr>
+                    <tr>
+                        <td>17.00 - 19.00</td>
+                        <td>Penyerahan Hadiah Lomba &amp; Dokumentasi</td>
+                    </tr>
+                    <tr>
+                        <td>19.00 - 21.30</td>
+                        <td>Penutupan, Penutup &amp; Bazar ditutup</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="pendaftaran">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h3>Pendaftaran & Informasi</h3>
+                <p>Hubungi Panitia Pendaftaran:</p>
+                <p><strong>WhatsApp:</strong> <a href="https://wa.me/6285287473643" target="_blank">0852-8747-3643</a>
+                </p>
+                <p><strong>Admin Lain:</strong> 0838-0729-4804 (Rara / Restia)</p>
+                <br>
+                <h3>Lokasi</h3>
+                <p>Masjid Al-Ikhlas, Perumahan Griya Yasa Blok B-D RT 03 RW 09, Wanasari, Cibitung</p>
+            </div>
+            <div class="contact-info">
+                <h3>Donasi Partisipasi</h3>
+                <p><strong>Bank BRI:</strong> 7257 0105 1494 531<br>(a.n Zahra Nuraini)</p>
+                <p><strong>Bank BSI:</strong> 7209293042<br>(a.n Isman Maulana)</p>
+                <p style="margin-top: 20px;"><em>Mohon kirimkan bukti transfer ke nomor WhatsApp di samping.</em></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>&copy; 2026 Remaja Masjid Al-Ikhlas Griya Yasa. Seluruh Hak Cipta Dilindungi.</footer>
+
+    <script>
+        function openDay(e, d) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(d).style.display = 'block';
+            e.currentTarget.classList.add('active');
+        }
+
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('active');
+            document.querySelector('.menu-toggle').classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('navMenu').classList.remove('active');
+            document.querySelector('.menu-toggle').classList.remove('active');
+        }
+
+        // Countdown Timer
+        const eventDate = new Date('2026-02-14T00:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = eventDate - now;
+
+            if (gap < 0) {
+                document.querySelector('.countdown-section').innerHTML = '<p style="color: var(--gold); font-size: 1.2rem;">Acara sedang berlangsung!</p>';
+                return;
+            }
+
+            const days = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((gap % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Parallax 3D effect for hero section
+        (function () {
+            const hero = document.querySelector('.hero');
+            const layers = Array.from(document.querySelectorAll('.parallax-layer'));
+            if (!hero || layers.length === 0) return;
+
+            let mouseX = 0, mouseY = 0;
+            let rafId = null;
+
+            // movement factors per layer (smaller = more subtle)
+            const factors = [0.025, 0.06, 0.12];
+
+            function onMove(e) {
+                const rect = hero.getBoundingClientRect();
+                // normalized -0.5 .. 0.5
+                mouseX = ((e.clientX - rect.left) / rect.width) - 0.5;
+                mouseY = ((e.clientY - rect.top) / rect.height) - 0.5;
+                scheduleUpdate();
+            }
+
+            function onTouchMove(e) {
+                if (!e.touches || !e.touches[0]) return;
+                onMove(e.touches[0]);
+            }
+
+            function onScroll() {
+                scheduleUpdate();
+            }
+
+            function scheduleUpdate() {
+                if (rafId) return;
+                rafId = requestAnimationFrame(update);
+            }
+
+            function update() {
+                rafId = null;
+                const scrollY = window.scrollY || window.pageYOffset;
+                layers.forEach((layer, i) => {
+                    const factor = factors[i] || 0.05;
+                    // mouse movement offset
+                    const moveX = -mouseX * factor * 100; // px
+                    const moveY = -mouseY * factor * 60;  // px
+                    // gentle scroll parallax: farther layers move less vertically
+                    const scrollOffset = scrollY * (factor * 0.18);
+                    // combine transforms; keep original z/scale by applying translate3d
+                    layer.style.transform = `translate3d(${moveX}px, ${moveY + scrollOffset}px, 0) ${i===0? 'translateZ(-240px) scale(1.45)': i===1? 'translateZ(-120px) scale(1.22)': 'translateZ(0px) scale(1)'} `;
+                });
+            }
+
+            // desktop mouse
+            window.addEventListener('mousemove', onMove, { passive: true });
+            window.addEventListener('touchmove', onTouchMove, { passive: true });
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            // initial render
+            update();
+        })();
+
+        // Toggle navbar transparency based on scroll position
+        (function () {
+            const nav = document.getElementById('navbar');
+            if (!nav) return;
+            const THRESHOLD = 30; // px scrolled before navbar becomes visible
+
+            function updateNav() {
+                if (window.scrollY > THRESHOLD) {
+                    if (!nav.classList.contains('nav-scrolled')) {
+                        nav.classList.add('nav-scrolled');
+                        // reserve space so content doesn't jump when nav becomes fixed
+                        document.body.style.paddingTop = nav.offsetHeight + 'px';
+                    }
+                } else {
+                    if (nav.classList.contains('nav-scrolled')) {
+                        nav.classList.remove('nav-scrolled');
+                        document.body.style.paddingTop = '';
+                    }
+                }
+            }
+
+            window.addEventListener('scroll', updateNav, { passive: true });
+            window.addEventListener('resize', updateNav, { passive: true });
+            // initial state
+            updateNav();
+        })();
+    </script>
+</body>
+
+</html>
